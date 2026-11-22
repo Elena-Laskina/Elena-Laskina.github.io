@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Rights: Rights vs Violations</title>
+    <style>
+        :root {
+            /* Зеленая палитра */
+            --primary: #2E7D32; 
+            --primary-light: #4CAF50; 
+            --success: #388E3C; 
+            --success-bg: #E8F5E9; 
+            --danger: #1B5E20; 
+            --danger-bg: #C8E6C9; 
+            --text-dark: #1A1A1A;
+            --text-light: #555;
+            --bg: #F1F8E9; 
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            padding: 40px; /* Увеличили внутренние отступы */
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.15);
+            width: 100%;
+            max-width: 900px; /* Сделали контейнер чуть шире */
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-top: 6px solid var(--primary);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 32px; /* Увеличен шрифт заголовка */
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px; /* Увеличен шрифт статистики */
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: var(--primary);
+            padding: 0 15px;
+            text-transform: uppercase;
+        }
+
+        /* Зона с карточкой */
+        .card-area {
+            height: 150px; /* Увеличили высоту под карточку */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: #fff;
+            border: 3px solid var(--primary-light);
+            color: var(--text-dark);
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-size: 28px; /* Увеличен шрифт карточки */
+            font-weight: bold;
+            cursor: grab;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+            max-width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(46, 125, 50, 0.25);
+        }
+
+        /* Зоны для сброса */
+        .drop-zones {
+            display: flex;
+            gap: 30px; /* Увеличили расстояние между зонами */
+            justify-content: space-between;
+        }
+
+        .zone {
+            flex: 1;
+            min-height: 220px; /* Увеличили высоту зон */
+            border: 4px dashed var(--primary-light);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s;
+            font-size: 26px; /* Увеличен шрифт зон */
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.4;
+            color: var(--primary);
+        }
+
+        .zone-good {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .zone-bad {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .zone.drag-over {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(46, 125, 50, 0.3);
+            border-style: solid;
+        }
+
+        .zone-good.drag-over { background: #C8E6C9; }
+        .zone-bad.drag-over { background: #A5D6A7; }
+
+        .zone-hint {
+            font-size: 15px; /* Чуть увеличили подсказку */
+            font-weight: normal;
+            margin-top: 15px;
+            opacity: 0.6;
+            color: var(--text-light);
+        }
+
+        /* Всплывающие уведомления */
+        .toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 25px 40px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 24px; /* Увеличен шрифт уведомлений */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 10;
+            text-align: center;
+            width: 85%;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .toast.success { background-color: var(--success); }
+        .toast.error { background-color: var(--primary); } 
+
+        /* Экран завершения */
+        .end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .end-screen h2 { 
+            color: var(--primary);
+            font-size: 34px; /* Увеличен шрифт финального заголовка */
+            margin-bottom: 15px;
+        }
+
+        .summary-list {
+            text-align: left;
+            background: #F1F8E9;
+            padding: 25px 35px;
+            border-radius: 12px;
+            margin: 25px 0;
+            width: 100%;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #C8E6C9;
+        }
+
+        .summary-list p {
+            margin: 12px 0;
+            font-size: 18px; /* Увеличен шрифт итогового списка */
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .summary-list .good-text { color: var(--success); font-weight: bold; }
+        .summary-list .bad-text { color: var(--primary); font-weight: bold; }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 22px; /* Увеличен шрифт кнопки */
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        button:hover {
+            background-color: #1B5E20;
+            transform: translateY(-2px);
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* Адаптивность для мобильных */
+        @media (max-width: 768px) {
+            .game-container { padding: 20px; }
+            h1 { font-size: 24px; }
+            .stats { font-size: 18px; }
+            .drop-zones { flex-direction: column; gap: 20px; }
+            .zone { min-height: 140px; font-size: 20px; border-width: 3px; }
+            .card { font-size: 22px; padding: 15px 20px; }
+            .toast { font-size: 18px; padding: 15px 20px; }
+            .summary-list p { font-size: 16px; }
+            .end-screen h2 { font-size: 26px; }
+            button { font-size: 18px; padding: 14px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Human Rights: Rights vs Violations</h1>
+        
+        <div class="stats">
+            <div>Score: <span id="score">0</span></div>
+            <div>Lives: <span id="lives">💚💚💚</span></div>
+        </div>
+
+        <!-- Всплывающее окно -->
+        <div id="toast" class="toast"></div>
+
+        <!-- Игровая зона -->
+        <div id="game-area">
+            <div class="card-area">
+                <div class="card" id="card" draggable="true">Loading...</div>
+            </div>
+
+            <div class="drop-zones">
+                <div class="zone zone-good" id="zone-good" data-type="good">
+                    You have<br>the right to...
+                    <div class="zone-hint">(tap here on mobile)</div>
+                </div>
+                <div class="zone zone-bad" id="zone-bad" data-type="bad">
+                    It is a violation<br>to...
+                    <div class="zone-hint">(tap here on mobile)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран завершения -->
+        <div class="end-screen" id="end-screen">
+            <h2 id="end-message">Game Over!</h2>
+            <p style="font-size: 20px;">Your score: <strong id="final-score" style="font-size: 24px;">0</strong></p>
+            
+            <div class="summary-list" id="summary-list">
+                <!-- Сюда будут выводиться предложения -->
+            </div>
+            
+            <button onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные игры
+        const allCards = [
+            // You have the right to...
+            { text: "practise your religion", type: "good" },
+            { text: "go to school", type: "good" },
+            { text: "have a private life", type: "good" },
+            { text: "take part in politics", type: "good" },
+            { text: "share your opinions", type: "good" },
+            { text: "live in freedom and safety", type: "good" },
+            { text: "belong to a country", type: "good" },
+            { text: "be treated equally by the law", type: "good" },
+            
+            // It is a violation to...
+            { text: "treat you as a slave", type: "bad" },
+            { text: "punish you without a good reason", type: "bad" },
+            { text: "take things from you", type: "bad" },
+            { text: "torture you", type: "bad" },
+            { text: "take away your rights", type: "bad" }
+        ];
+
+        let currentCards = [];
+        let score = 0;
+        let lives = 3;
+        let collectedPhrases = [];
+        
+        const cardEl = document.getElementById('card');
+        const zoneGood = document.getElementById('zone-good');
+        const zoneBad = document.getElementById('zone-bad');
+        const scoreEl = document.getElementById('score');
+        const livesEl = document.getElementById('lives');
+        const gameArea = document.getElementById('game-area');
+        const endScreen = document.getElementById('end-screen');
+        const endMessage = document.getElementById('end-message');
+        const finalScore = document.getElementById('final-score');
+        const summaryList = document.getElementById('summary-list');
+        
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            currentCards = shuffle([...allCards]);
+            score = 0;
+            lives = 3;
+            collectedPhrases = [];
+            
+            scoreEl.textContent = score;
+            updateLivesDisplay();
+            summaryList.innerHTML = '';
+            
+            gameArea.style.display = 'block';
+            endScreen.style.display = 'none';
+            
+            loadNextCard();
+        }
+
+        function loadNextCard() {
+            if (currentCards.length === 0) {
+                endGame(true);
+                return;
+            }
+
+            const nextCard = currentCards.pop();
+            cardEl.textContent = nextCard.text;
+            cardEl.dataset.type = nextCard.type;
+            cardEl.style.display = 'block';
+            cardEl.style.opacity = '1';
+            
+            cardEl.style.animation = 'none';
+            cardEl.offsetHeight; 
+            cardEl.style.animation = 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        }
+
+        function updateLivesDisplay() {
+            livesEl.textContent = '💚'.repeat(lives) + '🖤'.repeat(3 - lives);
+        }
+
+        function showToast(message, isSuccess) {
+            clearTimeout(toastTimeout);
+            toast.innerHTML = message;
+            toast.className = `toast show ${isSuccess ? 'success' : 'error'}`;
+            
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500); 
+        }
+
+        function checkAnswer(zoneType) {
+            if (toast.classList.contains('show')) return;
+
+            const cardType = cardEl.dataset.type;
+            const cardText = cardEl.textContent;
+
+            if (zoneType === cardType) {
+                score += 10;
+                scoreEl.textContent = score;
+                cardEl.style.display = 'none';
+                
+                let feedbackMsg = "";
+                let fullPhrase = "";
+                
+                if (cardType === "good") {
+                    feedbackMsg = `Correct!<br><span style="font-size:20px; font-weight:normal;">You have the right to ${cardText}.</span>`;
+                    fullPhrase = `<p><span class="good-text">You have the right to</span> ${cardText}.</p>`;
+                } else {
+                    feedbackMsg = `Correct!<br><span style="font-size:20px; font-weight:normal;">It is a violation to ${cardText}.</span>`;
+                    fullPhrase = `<p><span class="bad-text">It is a violation to</span> ${cardText}.</p>`;
+                }
+                
+                collectedPhrases.push(fullPhrase);
+                showToast(feedbackMsg, true);
+                
+                setTimeout(loadNextCard, 2000); 
+            } else {
+                lives--;
+                updateLivesDisplay();
+                
+                cardEl.classList.add('shake');
+                setTimeout(() => cardEl.classList.remove('shake'), 400);
+
+                showToast("Oops! Wrong choice.<br><span style='font-size:18px; font-weight:normal;'>Try again.</span>", false);
+
+                if (lives <= 0) {
+                    setTimeout(() => endGame(false), 1200);
+                }
+            }
+        }
+
+        function endGame(isWin) {
+            gameArea.style.display = 'none';
+            endScreen.style.display = 'flex';
+            finalScore.textContent = score;
+
+            if (isWin) {
+                endMessage.textContent = "Congratulations! You know your rights!";
+                endMessage.style.color = "var(--success)";
+                summaryList.innerHTML = collectedPhrases.join('');
+            } else {
+                endMessage.textContent = "Game Over! You ran out of lives.";
+                endMessage.style.color = "var(--primary)";
+                summaryList.innerHTML = "<p style='text-align:center; font-size: 20px;'>Try again to collect all the correct statements!</p>";
+            }
+        }
+
+        // --- Drag & Drop ---
+        cardEl.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', 'card');
+            setTimeout(() => cardEl.style.opacity = '0.5', 0);
+        });
+
+        cardEl.addEventListener('dragend', () => {
+            cardEl.style.opacity = '1';
+        });
+
+        [zoneGood, zoneBad].forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                checkAnswer(zone.dataset.type);
+            });
+        });
+
+        // --- Мобильные устройства ---
+        zoneGood.addEventListener('click', () => {
+            if (window.innerWidth < 768) checkAnswer('good'); 
+        });
+
+        zoneBad.addEventListener('click', () => {
+            if (window.innerWidth < 768) checkAnswer('bad'); 
+        });
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
