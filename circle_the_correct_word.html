@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circle the correct word</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 900;
+            color: #2c3e50;
+        }
+
+        .timer-box {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .game-board {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Расстояние между предложениями */
+        }
+
+        .sentence {
+            font-size: 36px; /* Крупный шрифт для доски */
+            color: #34495e;
+            display: flex;
+            align-items: center; /* Выравнивание по центру по вертикали */
+            flex-wrap: wrap;
+            line-height: 1.4;
+            border-bottom: 1px solid #ecf0f1; /* Легкая линия-разделитель */
+            padding-bottom: 15px;
+        }
+
+        .sentence:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .num {
+            font-weight: 900;
+            color: #bdc3c7;
+            margin-right: 20px;
+            width: 45px; /* Фиксированная ширина для ровного выравнивания цифр */
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .word {
+            padding: 4px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 700;
+            color: #2980b9; /* Синий цвет для вариантов */
+            border-bottom: 2px dashed #3498db; /* Подчеркивание, как в учебнике */
+            margin: 0 5px;
+        }
+
+        .word:hover {
+            background-color: #ecf0f1;
+        }
+
+        /* Эффекты при нажатии */
+        .wrong {
+            color: #e74c3c !important;
+            border-bottom: 2px solid transparent;
+            background-color: #fadbd8;
+            animation: shake 0.4s;
+        }
+
+        .correct {
+            color: #27ae60 !important;
+            border-bottom: 2px solid transparent;
+            background-color: #d5f5e3;
+            pointer-events: none; /* Блокируем дальнейшие клики */
+        }
+
+        .slash {
+            color: #bdc3c7;
+            margin: 0 2px;
+            font-weight: 900;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .win-screen {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .win-screen h2 {
+            color: #f39c12;
+            font-size: 56px;
+            margin-top: 0;
+        }
+        
+        .win-screen p {
+            font-size: 28px;
+            color: #34495e;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>Circle the correct word</div>
+        <div class="timer-box">Time: <span id="timer">00:00</span></div>
+    </div>
+
+    <div class="game-board" id="game-board">
+        <!-- 0. My - Правильный -->
+        <div class="sentence">
+            <span class="num">0</span>
+            <span>Hi.</span>
+            <span class="word" onclick="checkWord(this, 'correct')">My</span>
+            <span class="slash">/</span>
+            <span class="word" onclick="checkWord(this, 'wrong')">Its</span>
+            <span>name is Mark.</span>
+        </div>
+
+        <!-- 1. Her - Правильный -->
+        <div class="sentence">
+            <span class="num">1</span>
+            <span>Look at Maria.</span>
+            <span class="word" onclick="checkWord(this, 'correct')">Her</span>
+            <span class="slash">/</span>
+            <span class="word" onclick="checkWord(this, 'wrong')">His</span>
+            <span>hat is cool.</span>
+        </div>
+
+        <!-- 2. their - Правильный -->
+        <div class="sentence">
+            <span class="num">2</span>
+            <span>They can play football. It's</span>
+            <span class="word" onclick="checkWord(this, 'wrong')">his</span>
+            <span class="slash">/</span>
+            <span class="word" onclick="checkWord(this, 'correct')">their</span>
+            <span>favourite hobby.</span>
+        </div>
+
+        <!-- 3. are - Правильный -->
+        <div class="sentence">
+            <span class="num">3</span>
+            <span>There</span>
+            <span class="word" onclick="checkWord(this, 'wrong')">is</span>
+            <span class="slash">/</span>
+            <span class="word" onclick="checkWord(this, 'correct')">are</span>
+            <span>some shoes in the wardrobe.</span>
+        </div>
+
+        <!-- 4. isn't - Правильный -->
+        <div class="sentence">
+            <span class="num">4</span>
+            <span>There</span>
+            <span class="word" onclick="checkWord(this, 'correct')">isn't</span>
+            <span class="slash">/</span>
+            <span class="word" onclick="checkWord(this, 'wrong')">aren't</span>
+            <span>a book on your desk.</span>
+        </div>
+
+        <!-- 5. that - Правильный -->
+        <div class="sentence" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                <span class="num">5</span>
+                <span>A: What's</span>
+                <span class="word" onclick="checkWord(this, 'correct')">that</span>
+                <span class="slash">/</span>
+                <span class="word" onclick="checkWord(this, 'wrong')">those</span>
+                <span>?</span>
+            </div>
+            <div style="display: flex; align-items: center; padding-left: 65px;">
+                <span>B: It's my jacket.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="win-screen" id="win-screen">
+        <h2>Perfect! 🎉</h2>
+        <p>You found all the correct words!</p>
+        <p>Your time: <strong id="final-time"></strong></p>
+    </div>
+
+    <script>
+        let correctCount = 0;
+        let totalWords = 6;
+        let timerInterval;
+        let seconds = 0;
+        let isGameStarted = false;
+
+        function startTimer() {
+            if (isGameStarted) return;
+            isGameStarted = true;
+            timerInterval = setInterval(() => {
+                seconds++;
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                document.getElementById('timer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function checkWord(element, type) {
+            startTimer(); // Таймер запускается при первом клике
+
+            if (type === 'correct') {
+                element.classList.add('correct');
+                correctCount++;
+                
+                // Если все 6 слов найдены
+                if (correctCount === totalWords) {
+                    clearInterval(timerInterval);
+                    document.getElementById('game-board').style.display = 'none';
+                    document.getElementById('win-screen').style.display = 'block';
+                    document.getElementById('final-time').textContent = document.getElementById('timer').textContent;
+                }
+            } else {
+                // Если ошибка
+                element.classList.add('wrong');
+                setTimeout(() => {
+                    element.classList.remove('wrong');
+                }, 600); // Убираем красный цвет через 0.6 сек
+            }
+        }
+    </script>
+</body>
+</html>
