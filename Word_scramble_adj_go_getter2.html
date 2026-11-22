@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Scramble - Cozy Room Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+
+        :root {
+            --bg-color: #F5E6D3; /* Уютный бежевый фон (как стены гостиной) */
+            --card-bg: #FFF8F0; /* Теплый кремовый цвет карточки */
+            --primary: #E67E22; /* Теплый оранжевый */
+            --primary-hover: #D35400;
+            --secondary: #8E735B; /* Теплый коричневый для текста */
+            --text-dark: #4A3B32; /* Темно-коричневый вместо черного */
+            --success: #27AE60;
+            --error: #E74C3C;
+            --word-bg: #FFFFFF;
+            --word-shadow: #E0D0C0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            /* Легкий узор на фоне для уюта */
+            background-image: radial-gradient(#E8D5C4 2px, transparent 2px);
+            background-size: 40px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(100, 70, 50, 0.15), 
+                        inset 0 0 20px rgba(255, 255, 255, 0.8); /* Эффект мягкого света */
+            width: 100%;
+            max-width: 900px; /* Сделали карточку шире для крупного текста */
+            text-align: center;
+            position: relative;
+            border: 2px solid #EAD5C3;
+        }
+
+        h1 {
+            color: var(--text-dark);
+            margin-top: 0;
+            font-size: 42px; /* ОЧЕНЬ крупный заголовок */
+            margin-bottom: 20px;
+            font-weight: 900;
+        }
+
+        .progress {
+            font-size: 26px;
+            color: var(--primary);
+            font-weight: 900;
+            margin-bottom: 40px;
+        }
+
+        /* Зона ответа */
+        .answer-area {
+            min-height: 120px;
+            border-bottom: 5px dashed #D1BFAe;
+            margin-bottom: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 15px;
+            padding-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        /* Зона со словами */
+        .words-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            min-height: 150px;
+            margin-bottom: 50px;
+        }
+
+        /* Плашки со словами */
+        .word-btn {
+            background-color: var(--word-bg);
+            color: var(--text-dark);
+            border: 2px solid #EAD5C3;
+            padding: 18px 30px;
+            font-size: 32px; /* ОЧЕНЬ крупный текст слов */
+            font-weight: 900;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--word-shadow);
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+        }
+
+        .word-btn:hover {
+            background-color: #FFF0E0;
+        }
+
+        .word-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 var(--word-shadow);
+        }
+
+        /* Стиль для слов в зоне ответа */
+        .word-btn.in-answer {
+            background-color: #FDEBD0;
+            border-color: #F5CBA7;
+            box-shadow: 0 6px 0 #E5B893;
+            animation: popIn 0.2s ease-out;
+        }
+
+        .word-btn.in-answer:hover {
+            background-color: #FAD7A1;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Кнопка проверки */
+        .btn-check {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 28px; /* Крупная кнопка */
+            font-weight: 900;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 var(--primary-hover);
+            transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-check:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 var(--primary-hover);
+        }
+
+        .btn-check:disabled {
+            background-color: #D1BFAe;
+            box-shadow: 0 8px 0 #B8A591;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Экран победы */
+        .end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .end-screen h2 {
+            color: var(--success);
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .end-screen p {
+            font-size: 28px;
+            color: var(--text-dark);
+        }
+
+        /* Индикация правильности */
+        .correct-text { 
+            color: var(--success) !important; 
+            border-bottom: 5px solid var(--success) !important; 
+        }
+        .wrong-text { 
+            color: var(--error) !important; 
+            border-bottom: 5px solid var(--error) !important; 
+            animation: shake 0.4s; 
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Адаптивность для маленьких экранов */
+        @media (max-width: 768px) {
+            .game-container { padding: 30px 15px; }
+            h1 { font-size: 32px; }
+            .progress { font-size: 22px; }
+            .word-btn { font-size: 24px; padding: 12px 20px; }
+            .btn-check { font-size: 22px; padding: 15px 40px; }
+            .answer-area, .words-area { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Put the words in order</h1>
+        <div class="progress" id="progress">Sentence 1 / 5</div>
+
+        <div id="game-area">
+            <!-- Зона, куда собираем предложение -->
+            <div class="answer-area" id="answer-area"></div>
+
+            <!-- Зона с перемешанными словами -->
+            <div class="words-area" id="words-area"></div>
+
+            <button class="btn-check" id="btn-check" onclick="checkSentence()" disabled>Check</button>
+        </div>
+
+        <div class="end-screen" id="end-screen">
+            <h2>Awesome job! 🎉</h2>
+            <p>You completed all sentences!</p>
+            <button class="btn-check" onclick="startGame()" style="margin-top: 30px;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            { correct: ["I've", "got", "a", "new", "bike"], scrambled: ["bike", "I've", "new", "a", "got"] },
+            { correct: ["You're", "a", "helpful", "friend"], scrambled: ["helpful", "You're", "friend", "a"] },
+            { correct: ["It's", "a", "big", "hat"], scrambled: ["hat", "a", "It's", "big"] },
+            { correct: ["The", "book", "is", "very", "old"], scrambled: ["old", "book", "is", "very", "The"] },
+            { correct: ["My", "sister", "is", "a", "very", "pretty", "girl"], scrambled: ["sister", "girl", "My", "is", "a", "pretty", "very"] }
+        ];
+
+        let currentSentenceIndex = 0;
+        let currentAnswer = [];
+
+        const answerArea = document.getElementById('answer-area');
+        const wordsArea = document.getElementById('words-area');
+        const btnCheck = document.getElementById('btn-check');
+        const progressText = document.getElementById('progress');
+        const gameArea = document.getElementById('game-area');
+        const endScreen = document.getElementById('end-screen');
+
+        function startGame() {
+            currentSentenceIndex = 0;
+            gameArea.style.display = 'block';
+            endScreen.style.display = 'none';
+            loadSentence();
+        }
+
+        function loadSentence() {
+            if (currentSentenceIndex >= gameData.length) {
+                gameArea.style.display = 'none';
+                endScreen.style.display = 'flex';
+                return;
+            }
+
+            progressText.textContent = `Sentence ${currentSentenceIndex + 1} / ${gameData.length}`;
+            
+            answerArea.innerHTML = '';
+            wordsArea.innerHTML = '';
+            currentAnswer = [];
+            btnCheck.disabled = true;
+            answerArea.classList.remove('correct-text', 'wrong-text');
+
+            const data = gameData[currentSentenceIndex];
+
+            data.scrambled.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'word-btn';
+                btn.textContent = word;
+                btn.onclick = () => moveToAnswer(btn, word);
+                wordsArea.appendChild(btn);
+            });
+        }
+
+        function moveToAnswer(btn, word) {
+            currentAnswer.push(word);
+            btn.classList.add('in-answer');
+            btn.onclick = () => moveToWords(btn, word);
+            answerArea.appendChild(btn);
+
+            if (wordsArea.children.length === 0) {
+                btnCheck.disabled = false;
+            }
+            answerArea.classList.remove('correct-text', 'wrong-text');
+        }
+
+        function moveToWords(btn, word) {
+            const index = currentAnswer.indexOf(word);
+            if (index > -1) {
+                currentAnswer.splice(index, 1);
+            }
+            btn.classList.remove('in-answer');
+            btn.onclick = () => moveToAnswer(btn, word);
+            wordsArea.appendChild(btn);
+            btnCheck.disabled = true;
+            answerArea.classList.remove('correct-text', 'wrong-text');
+        }
+
+        function checkSentence() {
+            const data = gameData[currentSentenceIndex];
+            const isCorrect = JSON.stringify(currentAnswer) === JSON.stringify(data.correct);
+
+            if (isCorrect) {
+                answerArea.classList.add('correct-text');
+                btnCheck.disabled = true;
+                setTimeout(() => {
+                    currentSentenceIndex++;
+                    loadSentence();
+                }, 1500);
+            } else {
+                answerArea.classList.add('wrong-text');
+                setTimeout(() => {
+                    answerArea.classList.remove('wrong-text');
+                }, 600);
+            }
+        }
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
