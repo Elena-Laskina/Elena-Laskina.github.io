@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robo-Match: Docking Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-dark: #0a0e17;
+        --bg-card: rgba(20, 30, 48, 0.7);
+        --bg-slot: rgba(0, 243, 255, 0.05);
+        --neon-cyan: #00f3ff;
+        --neon-pink: #ff00ff;
+        --neon-green: #00ff9d;
+        --neon-red: #ff3366;
+        --text-main: #e0e6ed;
+        --text-muted: #8b9bb4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background-color: var(--bg-dark);
+        background-image: 
+            linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--text-main);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2rem;
+        color: var(--neon-cyan);
+        text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        letter-spacing: 2px;
+        margin-bottom: 6px;
+    }
+
+    .subtitle {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        letter-spacing: 1px;
+    }
+
+    .game-board {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 30px;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .slots-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .column-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .col-title-left { color: var(--neon-cyan); }
+    .col-title-right { color: var(--neon-pink); }
+
+    .slot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        background: var(--bg-card);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 10px;
+        transition: all 0.2s;
+    }
+
+    .slot .collocation {
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 12px 14px;
+        border-left: 3px solid var(--neon-cyan);
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        background: rgba(0, 243, 255, 0.03);
+        transition: all 0.2s;
+    }
+
+    .slot .collocation:hover {
+        background: rgba(0, 243, 255, 0.1);
+    }
+
+    .slot .collocation.selected {
+        background: rgba(0, 243, 255, 0.2);
+        box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
+        border-color: var(--neon-cyan);
+    }
+
+    .slot .collocation.locked {
+        cursor: default;
+        opacity: 0.85;
+    }
+
+    .slot .drop-zone {
+        border: 1px dashed rgba(255, 0, 255, 0.3);
+        border-radius: 4px;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        background: var(--bg-slot);
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .slot .drop-zone.highlight {
+        border-color: var(--neon-pink);
+        background: rgba(255, 0, 255, 0.08);
+        box-shadow: inset 0 0 10px rgba(255, 0, 255, 0.2);
+    }
+
+    .slot .drop-zone.filled {
+        border-style: solid;
+        border-color: var(--neon-pink);
+        background: rgba(255, 0, 255, 0.08);
+        color: var(--text-main);
+        cursor: pointer;
+    }
+
+    .slot .drop-zone.correct {
+        border-color: var(--neon-green);
+        background: rgba(0, 255, 157, 0.12);
+        box-shadow: 0 0 12px rgba(0, 255, 157, 0.3);
+        cursor: default;
+    }
+
+    .slot .drop-zone.wrong {
+        animation: shake 0.4s ease;
+        border-color: var(--neon-red);
+        background: rgba(255, 51, 102, 0.15);
+    }
+
+    .slot .drop-zone .hint {
+        font-size: 0.75rem;
+        opacity: 0.6;
+    }
+
+    .slot .drop-zone .definition-text {
+        line-height: 1.35;
+    }
+
+    .pool-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .definition {
+        background: var(--bg-card);
+        border-left: 3px solid var(--neon-pink);
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        color: #c5d0e0;
+        cursor: pointer;
+        transition: all 0.2s;
+        backdrop-filter: blur(5px);
+    }
+
+    .definition:hover {
+        transform: translateX(-3px);
+        background: rgba(255, 0, 255, 0.1);
+        box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+    }
+
+    .definition.used {
+        opacity: 0.25;
+        pointer-events: none;
+        transform: scale(0.97);
+    }
+
+    .status-bar {
+        max-width: 1100px;
+        margin: 25px auto 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    #score {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.1rem;
+        color: var(--neon-green);
+    }
+
+    .instructions {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-style: italic;
+    }
+
+    button {
+        font-family: 'Orbitron', sans-serif;
+        background: transparent;
+        color: var(--neon-cyan);
+        border: 1px solid var(--neon-cyan);
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+    }
+
+    button:hover {
+        background: var(--neon-cyan);
+        color: var(--bg-dark);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    }
+
+    .win-message {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(10, 14, 23, 0.97);
+        border: 2px solid var(--neon-green);
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+        z-index: 100;
+    }
+
+    .win-message h2 {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--neon-green);
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    .win-message p {
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+    }
+
+    @keyframes flyIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .fly-in {
+        animation: flyIn 0.3s ease;
+    }
+
+    @media (max-width: 820px) {
+        .game-board { grid-template-columns: 1fr; }
+        h1 { font-size: 1.4rem; }
+        .slot { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>ROBO-MATCH // DOCKING PROTOCOL</h1>
+    <p class="subtitle">Select a collocation, then click its definition to dock it in place.</p>
+</header>
+
+<div class="game-board">
+    <div class="slots-column">
+        <div class="column-title col-title-left">[ COLLOCATIONS ]</div>
+        <div id="slots"></div>
+    </div>
+    <div class="pool-column">
+        <div class="column-title col-title-right">[ DEFINITIONS POOL ]</div>
+        <div id="pool"></div>
+    </div>
+</div>
+
+<div class="status-bar">
+    <div>
+        <div id="score">NEURAL LINKS: 0 / 8</div>
+        <div class="instructions">Click a collocation → click a definition. Double-click a docked definition to return it.</div>
+    </div>
+    <button onclick="initGame()">REBOOT SYSTEM</button>
+</div>
+
+<div class="win-message" id="winMessage">
+    <h2>SYSTEM UPGRADED!</h2>
+    <p>All neural links successfully connected.</p>
+    <button onclick="closeWin()">CONTINUE</button>
+</div>
+
+<script>
+    const data = [
+        { id: 1, collocation: "perform a single task", definition: "to do one specific job or action" },
+        { id: 2, collocation: "cater for our needs", definition: "to provide what we want or require" },
+        { id: 3, collocation: "the power of reasoning", definition: "the ability to think logically and make decisions" },
+        { id: 4, collocation: "overcome a problem", definition: "to find a solution and deal with a difficulty" },
+        { id: 5, collocation: "an artificial brain", definition: "a computer system that copies how humans think" },
+        { id: 6, collocation: "an obstacle", definition: "something that blocks your way or makes progress difficult" },
+        { id: 7, collocation: "figurative speech", definition: "language that uses metaphors, not literal meaning" },
+        { id: 8, collocation: "household robots", definition: "machines that help with housework" }
+    ];
+
+    let selectedCollocationId = null;
+    let matches = 0;
+    const docked = {};
+
+    function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initGame() {
+        const slotsContainer = document.getElementById('slots');
+        const poolContainer = document.getElementById('pool');
+        slotsContainer.innerHTML = '';
+        poolContainer.innerHTML = '';
+        selectedCollocationId = null;
+        matches = 0;
+        for (const key in docked) delete docked[key];
+        document.getElementById('score').innerText = 'NEURAL LINKS: 0 / 8';
+        document.getElementById('winMessage').style.display = 'none';
+
+        data.forEach(item => {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            slot.dataset.collocationId = item.id;
+
+            const colDiv = document.createElement('div');
+            colDiv.className = 'collocation';
+            colDiv.innerText = item.collocation;
+            colDiv.onclick = () => selectCollocation(item.id);
+
+            const dropDiv = document.createElement('div');
+            dropDiv.className = 'drop-zone';
+            dropDiv.dataset.collocationId = item.id;
+            dropDiv.innerHTML = '<span class="hint">[ awaiting definition ]</span>';
+
+            slot.appendChild(colDiv);
+            slot.appendChild(dropDiv);
+            slotsContainer.appendChild(slot);
+        });
+
+        const shuffled = shuffle(data);
+        shuffled.forEach(item => {
+            const def = document.createElement('div');
+            def.className = 'definition';
+            def.innerText = item.definition;
+            def.dataset.id = item.id;
+            def.onclick = () => dockDefinition(item.id);
+            poolContainer.appendChild(def);
+        });
+    }
+
+    function selectCollocation(id) {
+        if (docked[id]) return;
+
+        document.querySelectorAll('.collocation').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.drop-zone').forEach(el => el.classList.remove('highlight'));
+
+        selectedCollocationId = id;
+
+        const slot = document.querySelector(`.slot[data-collocation-id="${id}"]`);
+        const colEl = slot.querySelector('.collocation');
+        const dropEl = slot.querySelector('.drop-zone');
+        colEl.classList.add('selected');
+        dropEl.classList.add('highlight');
+    }
+
+    function dockDefinition(defId) {
+        if (!selectedCollocationId) {
+            const allZones = document.querySelectorAll('.drop-zone');
+            allZones.forEach(z => {
+                if (!z.classList.contains('correct')) {
+                    z.classList.add('highlight');
+                    setTimeout(() => z.classList.remove('highlight'), 600);
+                }
+            });
+            return;
+        }
+
+        const colId = selectedCollocationId;
+        const dropZone = document.querySelector(`.drop-zone[data-collocation-id="${colId}"]`);
+        const correctId = data.find(d => d.id === colId).id;
+
+        if (defId === correctId) {
+            const defText = data.find(d => d.id === defId).definition;
+            dropZone.innerHTML = `<span class="definition-text fly-in">${defText}</span>`;
+            dropZone.classList.remove('highlight');
+            dropZone.classList.add('filled', 'correct');
+
+            const colEl = dropZone.parentElement.querySelector('.collocation');
+            colEl.classList.remove('selected');
+            colEl.classList.add('locked');
+
+            const defEl = document.querySelector(`.definition[data-id="${defId}"]`);
+            if (defEl) defEl.classList.add('used');
+
+            docked[colId] = defId;
+            matches++;
+            document.getElementById('score').innerText = `NEURAL LINKS: ${matches} / 8`;
+            selectedCollocationId = null;
+
+            if (matches === 8) {
+                setTimeout(() => {
+                    document.getElementById('winMessage').style.display = 'block';
+                }, 600);
+            }
+        } else {
+            dropZone.classList.add('wrong');
+            setTimeout(() => dropZone.classList.remove('wrong'), 500);
+        }
+    }
+
+    document.addEventListener('dblclick', (e) => {
+        const zone = e.target.closest('.drop-zone.correct');
+        if (!zone) return;
+
+        const colId = parseInt(zone.dataset.collocationId);
+        const defId = docked[colId];
+        if (!defId) return;
+
+        delete docked[colId];
+        matches--;
+        document.getElementById('score').innerText = `NEURAL LINKS: ${matches} / 8`;
+
+        zone.innerHTML = '<span class="hint">[ awaiting definition ]</span>';
+        zone.classList.remove('filled', 'correct');
+
+        const colEl = zone.parentElement.querySelector('.collocation');
+        colEl.classList.remove('locked');
+
+        const defEl = document.querySelector(`.definition[data-id="${defId}"]`);
+        if (defEl) defEl.classList.remove('used');
+
+        selectedCollocationId = null;
+        document.querySelectorAll('.collocation').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.drop-zone').forEach(el => el.classList.remove('highlight'));
+    });
+
+    function closeWin() {
+        document.getElementById('winMessage').style.display = 'none';
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
