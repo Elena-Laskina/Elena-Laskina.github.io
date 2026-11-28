@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extreme Survival: Vocabulary Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-gradient: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        --card-bg: #ffffff;
+        --primary-blue: #1565c0; /* Темно-синий */
+        --light-blue: #42a5f5;   /* Голубой */
+        --accent-cyan: #00bcd4;
+        --success: #4caf50;
+        --error: #ef5350;
+        --text-dark: #263238;
+        --text-light: #546e7a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Nunito', sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        background: var(--card-bg);
+        width: 100%;
+        max-width: 900px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(21, 101, 192, 0.15);
+        overflow: hidden;
+        position: relative;
+    }
+
+    header {
+        background: var(--primary-blue);
+        color: white;
+        padding: 25px;
+        text-align: center;
+    }
+
+    h1 {
+        font-weight: 800;
+        font-size: 2rem;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+    }
+
+    .subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .game-area {
+        padding: 30px;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: #eee;
+        border-radius: 3px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--light-blue);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .question-card {
+        margin-bottom: 40px;
+    }
+
+    .sentence-container {
+        font-size: 1.6rem; /* Крупный шрифт */
+        line-height: 1.6;
+        text-align: center;
+        margin-bottom: 40px;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .gap {
+        display: inline-block;
+        min-width: 180px;
+        border-bottom: 3px solid var(--primary-blue);
+        margin: 0 10px;
+        text-align: center;
+        color: var(--primary-blue);
+        cursor: pointer;
+        transition: all 0.2s;
+        padding: 0 10px;
+    }
+
+    .gap.active {
+        background-color: rgba(66, 165, 245, 0.1);
+        border-color: var(--accent-cyan);
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(0, 188, 212, 0.2);
+    }
+
+    .gap.filled-correct {
+        border-color: var(--success);
+        color: var(--success);
+        background-color: rgba(76, 175, 80, 0.1);
+        animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .gap.filled-wrong {
+        border-color: var(--error);
+        color: var(--error);
+        animation: shake 0.4s ease;
+    }
+
+    .word-bank {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .word-btn {
+        background: white;
+        border: 2px solid var(--light-blue);
+        color: var(--primary-blue);
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        user-select: none;
+    }
+
+    .word-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(21, 101, 192, 0.15);
+        background: var(--light-blue);
+        color: white;
+    }
+
+    .word-btn.selected {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(21, 101, 192, 0.4);
+    }
+
+    .word-btn.used {
+        opacity: 0.3;
+        pointer-events: none;
+        filter: grayscale(100%);
+        transform: scale(0.9);
+    }
+
+    .feedback-msg {
+        text-align: center;
+        height: 30px;
+        margin-top: 20px;
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+
+    .next-btn {
+        display: none;
+        margin: 30px auto 0;
+        background: var(--success);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        transition: transform 0.2s;
+    }
+
+    .next-btn:hover {
+        transform: scale(1.05);
+    }
+
+    .final-screen {
+        display: none;
+        text-align: center;
+        padding: 50px;
+    }
+
+    .final-screen h2 {
+        color: var(--primary-blue);
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+
+    @keyframes popIn {
+        0% { transform: scale(0.5); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+        .sentence-container { font-size: 1.3rem; }
+        .word-btn { padding: 10px 16px; font-size: 1rem; }
+        h1 { font-size: 1.5rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>EXTREME SURVIVAL</h1>
+        <div class="subtitle">Fill in the gaps with the correct words</div>
+    </header>
+
+    <div class="game-area" id="gameArea">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="sentence-container" id="sentenceContainer">
+                <!-- Sentence goes here -->
+            </div>
+            
+            <div class="feedback-msg" id="feedbackMsg"></div>
+
+            <div class="word-bank" id="wordBank">
+                <!-- Words go here -->
+            </div>
+        </div>
+
+        <button class="next-btn" id="nextBtn">Next Challenge →</button>
+    </div>
+
+    <div class="final-screen" id="finalScreen">
+        <h2>Mission Accomplished!</h2>
+        <p style="font-size: 1.5rem; color: var(--text-light); margin-bottom: 30px;">You've mastered the vocabulary.</p>
+        <button class="next-btn" style="display:inline-block; background: var(--primary-blue);" onclick="initGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const levels = [
+        {
+            parts: ["The rescue worker quickly wrapped the shivering boy in blankets to prevent him from getting ", "."],
+            answer: "hypothermia",
+            hint: "Condition of having dangerously low body temperature."
+        },
+        {
+            parts: ["Against all ", ", Mary managed to climb out of the deep crevasse with her bare hands."],
+            answer: "odds",
+            hint: "Probability or chance."
+        },
+        {
+            parts: ["The kitten was so ", " that Jenny couldn't stop herself from taking it home."],
+            answer: "irresistible",
+            hint: "Too attractive or tempting to be resisted."
+        },
+        {
+            parts: ["Terry Fox showed a great display of ", " when he ran 5,373 km to raise money for cancer research."],
+            answer: "willpower",
+            hint: "Control of one's impulses and actions."
+        },
+        {
+            parts: ["Frank is now facing an ", " decision about his future."],
+            answer: "agonising",
+            hint: "Causing severe mental or physical pain."
+        },
+        {
+            parts: [", no one was killed."], 
+            startWord: "Miraculously", // Special case for start of sentence
+            answer: "miraculously",
+            hint: "In a way that suggests divine intervention."
+        },
+        {
+            parts: ["Cathy is a ", " and fearless rock climber."],
+            answer: "bold",
+            hint: "Showing an ability to take risks; confident and courageous."
+        },
+        {
+            parts: ["As he stood near the ", " of the cliff, Luke could see far across the valley."],
+            answer: "edge",
+            hint: "The outside limit of an object, area, or surface."
+        }
+    ];
+
+    // Full word bank for display
+    const allWords = [
+        "agonising", "odds", "hypothermia", "edge", 
+        "miraculously", "irresistible", "willpower", "bold"
+    ];
+
+    let currentLevelIndex = 0;
+    let selectedWord = null;
+    let isLevelComplete = false;
+
+    function initGame() {
+        currentLevelIndex = 0;
+        document.getElementById('finalScreen').style.display = 'none';
+        document.getElementById('gameArea').style.display = 'block';
+        loadLevel();
+    }
+
+    function loadLevel() {
+        isLevelComplete = false;
+        selectedWord = null;
+        const level = levels[currentLevelIndex];
+        
+        // Update Progress
+        const progressPct = ((currentLevelIndex) / levels.length) * 100;
+        document.getElementById('progressFill').style.width = `${progressPct}%`;
+
+        // Render Sentence
+        const container = document.getElementById('sentenceContainer');
+        container.innerHTML = '';
+        
+        // Handle "Miraculously" case which is at the start
+        if (level.startWord) {
+             const gap = createGap(level.answer);
+             container.appendChild(gap);
+             // Add rest of sentence
+             const textNode = document.createTextNode(level.parts[0]);
+             container.appendChild(textNode);
+        } else {
+            // Standard case
+            const textBefore = document.createTextNode(level.parts[0]);
+            container.appendChild(textBefore);
+            
+            const gap = createGap(level.answer);
+            container.appendChild(gap);
+            
+            const textAfter = document.createTextNode(level.parts[1]);
+            container.appendChild(textAfter);
+        }
+
+        // Render Word Bank
+        const bank = document.getElementById('wordBank');
+        bank.innerHTML = '';
+        
+        // Shuffle words slightly for variety or keep fixed? Let's shuffle.
+        const shuffledWords = [...allWords].sort(() => Math.random() - 0.5);
+        
+        shuffledWords.forEach(word => {
+            const btn = document.createElement('button');
+            btn.className = 'word-btn';
+            btn.innerText = word;
+            btn.onclick = () => selectWord(word, btn);
+            bank.appendChild(btn);
+        });
+
+        document.getElementById('feedbackMsg').innerText = '';
+        document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function createGap(answer) {
+        const span = document.createElement('span');
+        span.className = 'gap active';
+        span.dataset.answer = answer;
+        span.innerText = '?';
+        span.onclick = () => tryFillGap(span);
+        return span;
+    }
+
+    function selectWord(word, btnElement) {
+        if (isLevelComplete) return;
+
+        // Deselect others
+        document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('selected'));
+        
+        // Select this one
+        btnElement.classList.add('selected');
+        selectedWord = { word: word, element: btnElement };
+    }
+
+    function tryFillGap(gapElement) {
+        if (!selectedWord || isLevelComplete) return;
+
+        const targetAnswer = gapElement.dataset.answer;
+        const feedback = document.getElementById('feedbackMsg');
+
+        if (selectedWord.word.toLowerCase() === targetAnswer.toLowerCase()) {
+            // Correct!
+            isLevelComplete = true;
+            gapElement.innerText = selectedWord.word;
+            gapElement.classList.remove('active');
+            gapElement.classList.add('filled-correct');
+            
+            selectedWord.element.classList.remove('selected');
+            selectedWord.element.classList.add('used');
+            selectedWord.element.disabled = true;
+
+            feedback.style.color = 'var(--success)';
+            feedback.innerText = "Excellent! That fits perfectly.";
+            
+            document.getElementById('nextBtn').style.display = 'block';
+            
+            // Auto focus next button for keyboard users
+            document.getElementById('nextBtn').focus();
+
+        } else {
+            // Wrong
+            gapElement.classList.add('filled-wrong');
+            gapElement.innerText = selectedWord.word;
+            
+            feedback.style.color = 'var(--error)';
+            feedback.innerText = "Not quite right. Try another word!";
+
+            setTimeout(() => {
+                gapElement.classList.remove('filled-wrong');
+                gapElement.innerText = '?';
+                feedback.innerText = '';
+            }, 1000);
+        }
+    }
+
+    document.getElementById('nextBtn').onclick = () => {
+        currentLevelIndex++;
+        if (currentLevelIndex < levels.length) {
+            loadLevel();
+        } else {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('finalScreen').style.display = 'block';
+        }
+    };
+
+    // Start game
+    initGame();
+
+</script>
+
+</body>
+</html>
