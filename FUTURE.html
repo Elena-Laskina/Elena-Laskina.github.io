@@ -10,7 +10,6 @@
         --bg: #110e24;
         --card-bg: #1c1836;
         --gold: #fcd34d;
-        --gold-dim: rgba(252, 211, 77, 0.15);
         --silver: #e2e8f0;
         --silver-dim: #94a3b8;
         --purple: #c084fc;
@@ -200,35 +199,29 @@
 
 <script>
     const cards = [
-        // Future Simple
+        // Future Simple (2)
         { id: 1, situation: "The phone is ringing loudly. You are sitting next to it.", starter: "I ...", hint: "Use: <strong>Future Simple (will)</strong> — spontaneous decision" },
         { id: 2, situation: "Your friend forgot their wallet at the shop. The cashier is waiting.", starter: "Don't worry, I ...", hint: "Use: <strong>Future Simple (will)</strong> — spontaneous offer" },
-        { id: 3, situation: "It's your mum's birthday tomorrow. You haven't bought a gift yet.", starter: "I promise I ...", hint: "Use: <strong>Future Simple (will)</strong> — promise" },
         
-        // Be Going To
-        { id: 4, situation: "Look at the sky! There are black clouds and lightning.", starter: "Look! It ...", hint: "Use: <strong>be going to</strong> — prediction with evidence" },
-        { id: 5, situation: "You have saved enough money. You really want a new laptop.", starter: "I ...", hint: "Use: <strong>be going to</strong> — plan / intention" },
-        { id: 6, situation: "A glass of water is wobbling on the edge of the table.", starter: "Careful! It ...", hint: "Use: <strong>be going to</strong> — prediction with evidence" },
+        // Be Going To (2)
+        { id: 3, situation: "Look at the sky! There are black clouds and lightning.", starter: "Look! It ...", hint: "Use: <strong>be going to</strong> — prediction with evidence" },
+        { id: 4, situation: "You have saved enough money. You really want a new laptop.", starter: "I ...", hint: "Use: <strong>be going to</strong> — plan / intention" },
 
-        // Present Continuous
-        { id: 7, situation: "You have a plane ticket in your hand. The flight is tomorrow at 9:00.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
-        { id: 8, situation: "You have a dentist appointment tomorrow at 10:00 AM.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
-        { id: 9, situation: "You bought cinema tickets. The film is tonight at 8 PM.", starter: "We ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
+        // Present Continuous (2)
+        { id: 5, situation: "You have a plane ticket in your hand. The flight is tomorrow at 9:00.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
+        { id: 6, situation: "You have a dentist appointment tomorrow at 10:00 AM.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
 
-        // Present Simple
-        { id: 10, situation: "The school bus departs exactly at 7:30 every morning.", starter: "The bus ...", hint: "Use: <strong>Present Simple</strong> — timetable" },
-        { id: 11, situation: "The new school year begins on September 1st.", starter: "School ...", hint: "Use: <strong>Present Simple</strong> — timetable / schedule" },
-        { id: 12, situation: "The movie at the cinema begins at 8:00 PM. Don't be late!", starter: "The film ...", hint: "Use: <strong>Present Simple</strong> — timetable" },
+        // Present Simple (1)
+        { id: 7, situation: "Look at the airport departure board. Flight to London, 14:30, Gate 5.", starter: "The flight to London ...", hint: "Use: <strong>Present Simple</strong> — timetable" },
 
-        // Future Continuous
-        { id: 13, situation: "Imagine yourself at this exact time tomorrow. You are on the beach.", starter: "This time tomorrow I ...", hint: "Use: <strong>Future Continuous</strong> — action in progress" },
-        { id: 14, situation: "Don't call me at 8 PM. I will be eating dinner then.", starter: "At 8 PM I ...", hint: "Use: <strong>Future Continuous</strong> — action in progress" },
-        { id: 15, situation: "Next Friday at 10 AM, you will be on a plane to London.", starter: "Next Friday at 10 I ...", hint: "Use: <strong>Future Continuous</strong> — action in progress" },
+        // Future Continuous (1)
+        { id: 8, situation: "Tomorrow at 3 PM you have a flight. The plane takes off at 2 PM.", starter: "Tomorrow at 3 PM I ...", hint: "Use: <strong>Future Continuous</strong> — action in progress" },
 
-        // Future Perfect
-        { id: 16, situation: "By June, you will finish school. The diploma will be in your hands.", starter: "By June I ...", hint: "Use: <strong>Future Perfect</strong> — completed action" },
-        { id: 17, situation: "By Friday, you will fix the broken computer.", starter: "By Friday I ...", hint: "Use: <strong>Future Perfect</strong> — completed action" },
-        { id: 18, situation: "By the end of the month, you will read this thick book.", starter: "By the end of the month I ...", hint: "Use: <strong>Future Perfect</strong> — completed action" }
+        // Future Perfect (1)
+        { id: 9, situation: "Today is Monday. On Friday you have a big exam. You need to prepare everything by Thursday night.", starter: "By Thursday night I ...", hint: "Use: <strong>Future Perfect</strong> — completed action" },
+
+        // Future Perfect Continuous (1) — ДОБАВЛЕНО
+        { id: 10, situation: "You started learning English at age 10. You are 16 now. You will continue until you are 18.", starter: "By the time I'm 18, I ...", hint: "Use: <strong>Future Perfect Continuous</strong> — duration up to a future moment" }
     ];
 
     const grid = document.getElementById('cardGrid');
