@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Vocabulary Sort</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #0a0e17;
+        --card: rgba(20, 30, 48, 0.7);
+        --neon-blue: #00f3ff;
+        --neon-purple: #b026ff;
+        --neon-green: #00ff9d;
+        --neon-orange: #ff9500;
+        --neon-red: #ff3366;
+        --text: #e0e6ed;
+        --text-muted: #8b9bb4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background-color: var(--bg);
+        background-image: 
+            linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--text);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2rem;
+        color: var(--neon-blue);
+        text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+        color: var(--text-muted);
+    }
+
+    .game-board {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .categories {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .category {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 15px;
+        min-height: 200px;
+        border-top: 4px solid;
+        backdrop-filter: blur(5px);
+    }
+
+    .category.internet { border-color: var(--neon-blue); }
+    .category.computers { border-color: var(--neon-purple); }
+    .category.software { border-color: var(--neon-green); }
+    .category.hardware { border-color: var(--neon-orange); }
+
+    .category-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1rem;
+        text-align: center;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+    }
+
+    .category.internet .category-title { color: var(--neon-blue); }
+    .category.computers .category-title { color: var(--neon-purple); }
+    .category.software .category-title { color: var(--neon-green); }
+    .category.hardware .category-title { color: var(--neon-orange); }
+
+    .category-items {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 120px;
+    }
+
+    .category-item {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 1rem;
+        text-align: center;
+        animation: slideIn 0.3s ease;
+    }
+
+    .category.internet .category-item { border-left: 3px solid var(--neon-blue); }
+    .category.computers .category-item { border-left: 3px solid var(--neon-purple); }
+    .category.software .category-item { border-left: 3px solid var(--neon-green); }
+    .category.hardware .category-item { border-left: 3px solid var(--neon-orange); }
+
+    .word-pool {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 20px;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    .pool-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+    }
+
+    .words {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .word {
+        background: var(--card);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+    }
+
+    .word:hover {
+        transform: translateY(-3px);
+        border-color: var(--neon-blue);
+        box-shadow: 0 5px 15px rgba(0, 243, 255, 0.2);
+    }
+
+    .word.selected {
+        border-color: var(--neon-blue);
+        background: rgba(0, 243, 255, 0.15);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        transform: scale(1.05);
+    }
+
+    .word.used {
+        opacity: 0.2;
+        pointer-events: none;
+        transform: scale(0.9);
+    }
+
+    .category.highlight {
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+        transform: scale(1.02);
+    }
+
+    .category.wrong {
+        animation: shake 0.4s ease;
+    }
+
+    .status-bar {
+        max-width: 1100px;
+        margin: 25px auto 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    #score {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.2rem;
+        color: var(--neon-green);
+    }
+
+    button {
+        font-family: 'Orbitron', sans-serif;
+        background: transparent;
+        color: var(--neon-blue);
+        border: 1px solid var(--neon-blue);
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+    }
+
+    button:hover {
+        background: var(--neon-blue);
+        color: var(--bg);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    }
+
+    .win-message {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(10, 14, 23, 0.97);
+        border: 2px solid var(--neon-green);
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+        z-index: 100;
+    }
+
+    .win-message h2 {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--neon-green);
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+
+    .win-message p {
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 820px) {
+        .categories { grid-template-columns: repeat(2, 1fr); }
+        h1 { font-size: 1.5rem; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>COMPUTER VOCAB SORT</h1>
+    <p class="subtitle">Click a word, then click its category.</p>
+</header>
+
+<div class="game-board">
+    <div class="categories">
+        <div class="category internet" data-category="internet">
+            <div class="category-title">INTERNET</div>
+            <div class="category-items"></div>
+        </div>
+        <div class="category computers" data-category="computers">
+            <div class="category-title">COMPUTERS</div>
+            <div class="category-items"></div>
+        </div>
+        <div class="category software" data-category="software">
+            <div class="category-title">SOFTWARE</div>
+            <div class="category-items"></div>
+        </div>
+        <div class="category hardware" data-category="hardware">
+            <div class="category-title">HARDWARE</div>
+            <div class="category-items"></div>
+        </div>
+    </div>
+
+    <div class="word-pool">
+        <div class="pool-title">[ WORD POOL ]</div>
+        <div class="words" id="wordPool"></div>
+    </div>
+</div>
+
+<div class="status-bar">
+    <span id="score">SORTED: 0 / 13</span>
+    <button onclick="initGame()">RESTART</button>
+</div>
+
+<div class="win-message" id="winMessage">
+    <h2>SYSTEM ORGANIZED!</h2>
+    <p>All words sorted correctly.</p>
+    <button onclick="closeWin()">CONTINUE</button>
+</div>
+
+<script>
+    const data = [
+        { word: "connection", category: "internet" },
+        { word: "download", category: "internet" },
+        { word: "broadband", category: "internet" },
+        { word: "World Wide Web", category: "internet" },
+        { word: "desktop", category: "computers" },
+        { word: "technology", category: "computers" },
+        { word: "programmes", category: "software" },
+        { word: "applications", category: "software" },
+        { word: "files", category: "software" },
+        { word: "documents", category: "software" },
+        { word: "keyboard", category: "hardware" },
+        { word: "mouse", category: "hardware" },
+        { word: "screen", category: "hardware" }
+    ];
+
+    let selectedWord = null;
+    let sorted = 0;
+
+    function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initGame() {
+        sorted = 0;
+        selectedWord = null;
+        document.getElementById('score').innerText = 'SORTED: 0 / 13';
+        document.getElementById('winMessage').style.display = 'none';
+
+        document.querySelectorAll('.category-items').forEach(el => el.innerHTML = '');
+        document.querySelectorAll('.category').forEach(el => el.classList.remove('highlight', 'wrong'));
+
+        const pool = document.getElementById('wordPool');
+        pool.innerHTML = '';
+
+        const shuffled = shuffle(data);
+        shuffled.forEach((item, index) => {
+            const wordEl = document.createElement('div');
+            wordEl.className = 'word';
+            wordEl.innerText = item.word;
+            wordEl.dataset.word = item.word;
+            wordEl.dataset.category = item.category;
+            wordEl.dataset.index = index;
+            wordEl.onclick = () => selectWord(wordEl);
+            pool.appendChild(wordEl);
+        });
+    }
+
+    function selectWord(wordEl) {
+        if (wordEl.classList.contains('used')) return;
+
+        document.querySelectorAll('.word').forEach(w => w.classList.remove('selected'));
+        document.querySelectorAll('.category').forEach(c => c.classList.remove('highlight'));
+
+        wordEl.classList.add('selected');
+        selectedWord = wordEl;
+
+        document.querySelectorAll('.category').forEach(c => c.classList.add('highlight'));
+    }
+
+    document.querySelectorAll('.category').forEach(category => {
+        category.onclick = () => {
+            if (!selectedWord) return;
+
+            const wordCategory = selectedWord.dataset.category;
+            const targetCategory = category.dataset.category;
+
+            if (wordCategory === targetCategory) {
+                const itemsContainer = category.querySelector('.category-items');
+                const itemEl = document.createElement('div');
+                itemEl.className = 'category-item';
+                itemEl.innerText = selectedWord.innerText;
+                itemsContainer.appendChild(itemEl);
+
+                selectedWord.classList.remove('selected');
+                selectedWord.classList.add('used');
+                selectedWord = null;
+
+                document.querySelectorAll('.category').forEach(c => c.classList.remove('highlight'));
+
+                sorted++;
+                document.getElementById('score').innerText = `SORTED: ${sorted} / 13`;
+
+                if (sorted === 13) {
+                    setTimeout(() => {
+                        document.getElementById('winMessage').style.display = 'block';
+                    }, 500);
+                }
+            } else {
+                category.classList.add('wrong');
+                setTimeout(() => category.classList.remove('wrong'), 500);
+            }
+        };
+    });
+
+    function closeWin() {
+        document.getElementById('winMessage').style.display = 'none';
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
