@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Tenses Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #110e24;
+        --card-bg: #1c1836;
+        --gold: #fcd34d;
+        --silver: #e2e8f0;
+        --silver-dim: #94a3b8;
+        --purple: #c084fc;
+        --purple-dim: rgba(192, 132, 252, 0.15);
+        --text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 40px 20px;
+        background-image: radial-gradient(circle at 50% 0%, #2d2654 0%, transparent 70%);
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem;
+        color: var(--gold);
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 10px rgba(252, 211, 77, 0.2);
+    }
+
+    .subtitle {
+        font-size: 1.1rem;
+        color: var(--silver-dim);
+        font-weight: 500;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: 0 auto;
+        perspective: 1000px;
+    }
+
+    .card-container {
+        width: 100%;
+        height: 400px;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .card {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .card-container.flipped .card {
+        transform: rotateY(180deg);
+    }
+
+    .card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 35px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .card-front {
+        background: var(--card-bg);
+        border: 1px solid rgba(252, 211, 77, 0.2);
+    }
+
+    .card-back {
+        background: var(--card-bg);
+        transform: rotateY(180deg);
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
+        border: 2px solid var(--gold);
+    }
+
+    .card-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 6.5rem;
+        color: var(--gold);
+        line-height: 1;
+        text-shadow: 0 4px 15px rgba(252, 211, 77, 0.3);
+    }
+
+    .card-number-sub {
+        font-size: 1rem;
+        color: var(--silver);
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-top: 15px;
+        font-weight: 600;
+    }
+
+    .back-header {
+        font-size: 0.85rem;
+        color: var(--silver);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+        font-weight: 800;
+        opacity: 0.8;
+    }
+
+    .situation {
+        font-size: 1.35rem;
+        line-height: 1.4;
+        font-weight: 600;
+        margin-bottom: 25px;
+        color: var(--silver);
+    }
+
+    .starter {
+        font-size: 1.2rem;
+        color: var(--purple);
+        font-weight: 600;
+        font-style: italic;
+        margin-bottom: 20px;
+        padding: 14px 18px;
+        background: var(--purple-dim);
+        border-radius: 8px;
+        width: 100%;
+        border-left: 4px solid var(--purple);
+        letter-spacing: 0.5px;
+    }
+
+    .hint {
+        font-size: 1rem;
+        color: var(--silver-dim);
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        width: 100%;
+        line-height: 1.4;
+    }
+
+    .hint strong {
+        color: var(--gold);
+        font-weight: 700;
+    }
+
+    .tap-hint {
+        position: absolute;
+        bottom: 20px;
+        font-size: 0.85rem;
+        color: var(--silver-dim);
+        opacity: 0.6;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 600px) {
+        h1 { font-size: 2rem; }
+        .grid { grid-template-columns: 1fr; }
+        .card-container { height: 440px; }
+        .card-number { font-size: 5.5rem; }
+        .situation { font-size: 1.2rem; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Future Tenses</h1>
+    <p class="subtitle">Click a card to reveal the situation. Complete the sentence.</p>
+</header>
+
+<div class="grid" id="cardGrid"></div>
+
+<script>
+    const cards = [
+        // Future Simple (2)
+        { id: 1, situation: "The phone is ringing loudly. You are sitting next to it.", starter: "I ...", hint: "Use: <strong>Future Simple (will)</strong> — spontaneous decision" },
+        { id: 2, situation: "Your friend left their wallet at home. The cashier is waiting.", starter: "Don't worry, I ...", hint: "Use: <strong>Future Simple (will)</strong> — spontaneous offer" },
+        
+        // Be Going To (2)
+        { id: 3, situation: "Look at the sky! There are black clouds and lightning.", starter: "Look! It ...", hint: "Use: <strong>be going to</strong> — prediction with evidence" },
+        { id: 4, situation: "You have saved enough money. You really want a new laptop.", starter: "I ...", hint: "Use: <strong>be going to</strong> — plan / intention" },
+
+        // Present Continuous (2)
+        { id: 5, situation: "You have a plane ticket in your hand. The flight is tomorrow at 9:00.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
+        { id: 6, situation: "You have a dentist appointment tomorrow at 10:00 AM.", starter: "I ...", hint: "Use: <strong>Present Continuous</strong> — fixed arrangement" },
+
+        // Present Simple (1)
+        { id: 7, situation: "Look at the airport departure board. Flight to London, 14:30, Gate 5.", starter: "The flight to London ...", hint: "Use: <strong>Present Simple</strong> — timetable" },
+
+        // Future Continuous (1)
+        { id: 8, situation: "Tomorrow at 3 PM you have a flight. The plane takes off at 2 PM.", starter: "Tomorrow at 3 PM I ...", hint: "Use: <strong>Future Continuous</strong> — action in progress" },
+
+        // Future Perfect (1)
+        { id: 9, situation: "Today is Monday. On Friday you have a big exam. You need to prepare everything by Thursday night.", starter: "By Thursday night I ...", hint: "Use: <strong>Future Perfect</strong> — completed action" },
+
+        // Future Perfect Continuous (1)
+        { id: 10, situation: "You started learning English at age 10. You are 16 now. You will continue until you are 18.", starter: "By the time I'm 18, I ...", hint: "Use: <strong>Future Perfect Continuous</strong> — duration up to a future moment" }
+    ];
+
+    const grid = document.getElementById('cardGrid');
+
+    cards.forEach(card => {
+        const container = document.createElement('div');
+        container.className = 'card-container';
+        
+        container.innerHTML = `
+            <div class="card">
+                <div class="card-face card-front">
+                    <div class="card-number">${String(card.id).padStart(2, '0')}</div>
+                    <div class="card-number-sub">Card</div>
+                    <div class="tap-hint">tap to flip</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="back-header">Situation ${String(card.id).padStart(2, '0')}</div>
+                    <div class="situation">${card.situation}</div>
+                    <div class="starter">${card.starter} ___</div>
+                    <div class="hint">${card.hint}</div>
+                </div>
+            </div>
+        `;
+
+        container.addEventListener('click', () => {
+            container.classList.toggle('flipped');
+        });
+
+        grid.appendChild(container);
+    });
+</script>
+
+</body>
+</html>
