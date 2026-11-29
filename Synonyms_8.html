@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match the Synonyms</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --paper: #f4efe6;
+        --paper-dark: #e8e0d1;
+        --ink: #2c2a26;
+        --terracotta: #b5654a;
+        --sage: #7d9471;
+        --sage-soft: #d4e0cd;
+        --mustard: #c9a227;
+        --error: #a84b3f;
+        --error-soft: #f0d6d1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Lora', serif;
+        background-color: var(--paper);
+        background-image: 
+            radial-gradient(circle at 15% 20%, rgba(181, 101, 74, 0.04) 0%, transparent 40%),
+            radial-gradient(circle at 85% 80%, rgba(125, 148, 113, 0.05) 0%, transparent 40%),
+            repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(44, 42, 38, 0.015) 2px, rgba(44, 42, 38, 0.015) 3px);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid rgba(44, 42, 38, 0.15);
+    }
+
+    .kicker {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--terracotta);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.1;
+    }
+
+    .subtitle {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.3rem;
+        color: #6b675f;
+        margin-top: 12px;
+    }
+
+    .status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 18px 28px;
+        background: var(--paper-dark);
+        border-radius: 4px;
+        border: 1px solid rgba(44, 42, 38, 0.1);
+    }
+
+    .status-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .status-text strong { color: var(--terracotta); font-size: 1.5rem; }
+
+    .game-board {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    .column-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        text-align: center;
+        margin-bottom: 20px;
+        color: var(--ink);
+        letter-spacing: 1px;
+    }
+
+    .column-title span {
+        border-bottom: 2px solid var(--mustard);
+        padding-bottom: 5px;
+    }
+
+    .col-left, .col-right {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pair-card {
+        background: #fbf8f2;
+        border: 1px solid rgba(44, 42, 38, 0.12);
+        border-radius: 4px;
+        padding: 18px 24px;
+        box-shadow: 0 2px 6px rgba(44, 42, 38, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .pair-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .pair-top .num {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: 1.2rem;
+        color: var(--terracotta);
+        min-width: 28px;
+    }
+
+    .pair-top .word {
+        font-size: 1.7rem;
+        font-weight: 600;
+    }
+
+    .pair-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding-left: 44px;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: all 0.4s ease;
+    }
+
+    .pair-bottom .synonym {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--sage);
+    }
+
+    .pair-bottom .translation {
+        font-size: 1.3rem;
+        font-style: italic;
+        color: var(--terracotta);
+        text-align: right;
+    }
+
+    .pair-card.matched {
+        background: var(--sage-soft);
+        border-color: var(--sage);
+    }
+
+    .pair-card.matched .pair-bottom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Плашки справа — БЕЗ номеров */
+    .synonym-btn {
+        background: #fbf8f2;
+        border: 1px solid rgba(44, 42, 38, 0.12);
+        border-radius: 4px;
+        padding: 18px 24px;
+        font-size: 1.7rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(44, 42, 38, 0.05);
+        font-family: 'Lora', serif;
+        color: var(--ink);
+        user-select: none;
+        min-height: 70px;
+        text-align: center;
+    }
+
+    .synonym-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px rgba(44, 42, 38, 0.1);
+        border-color: rgba(44, 42, 38, 0.25);
+        background: #fdf3e7;
+    }
+
+    .synonym-btn.wrong {
+        background: var(--error-soft);
+        border-color: var(--error);
+        animation: shake 0.4s ease;
+    }
+
+    .synonym-btn.used {
+        opacity: 0.3;
+        filter: grayscale(0.6);
+        pointer-events: none;
+        cursor: default;
+        box-shadow: none;
+        transform: none;
+        border-style: dashed;
+    }
+
+    .synonym-btn.used::after {
+        content: " ✓";
+        color: var(--sage);
+        font-weight: 700;
+    }
+
+    .feedback {
+        text-align: center;
+        margin-top: 30px;
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.3rem;
+        color: #6b675f;
+        min-height: 32px;
+    }
+
+    .feedback.error { color: var(--error); }
+
+    /* ИТОГОВЫЙ СПИСОК СЛОВ (заменяет игру) */
+    .final-list {
+        display: none;
+    }
+
+    .final-list.show {
+        display: block;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .final-list .kicker {
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+    .final-list h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.6rem;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .final-list .lead {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.25rem;
+        color: #6b675f;
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .list-head, .list-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.2fr 1.4fr;
+        gap: 20px;
+        align-items: baseline;
+        padding: 16px 24px;
+    }
+
+    .list-head {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--terracotta);
+        border-bottom: 2px solid var(--mustard);
+        margin-bottom: 6px;
+    }
+
+    .list-row {
+        background: #fbf8f2;
+        border: 1px solid rgba(44, 42, 38, 0.1);
+        border-radius: 4px;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .list-row .w {
+        font-size: 1.6rem;
+        font-weight: 600;
+    }
+
+    .list-row .s {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--sage);
+    }
+
+    .list-row .t {
+        font-size: 1.35rem;
+        font-style: italic;
+        color: var(--terracotta);
+        text-align: right;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+
+    @media (max-width: 700px) {
+        h1 { font-size: 2.3rem; }
+        .game-board { grid-template-columns: 1fr; gap: 30px; }
+        .pair-top .word, .synonym-btn { font-size: 1.4rem; }
+        .pair-bottom .synonym { font-size: 1.3rem; }
+        .pair-bottom .translation { font-size: 1.15rem; }
+        .list-head, .list-row { grid-template-columns: 1fr; gap: 4px; }
+        .list-row .t { text-align: left; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="kicker">Vocabulary · Synonyms</div>
+        <h1>Match the Synonyms</h1>
+        <p class="subtitle">Click a synonym — it joins its word, and the translation appears.</p>
+    </header>
+
+    <!-- ИГРОВОЙ БЛОК -->
+    <div id="gameBlock">
+        <div class="status-bar">
+            <div class="status-text">Matched: <strong id="score">0</strong> / 10</div>
+        </div>
+
+        <div class="game-board">
+            <div>
+                <div class="column-title"><span>Words</span></div>
+                <div class="col-left" id="leftCol"></div>
+            </div>
+            <div>
+                <div class="column-title"><span>Synonyms</span></div>
+                <div class="col-right" id="rightCol"></div>
+            </div>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- ИТОГОВЫЙ СПИСОК СЛОВ -->
+    <div class="final-list" id="finalList">
+        <div class="kicker">Vocabulary · Synonyms</div>
+        <h2>Your Word List</h2>
+        <p class="lead">All ten pairs matched. Here is your complete vocabulary.</p>
+        <div class="list-head">
+            <div>Word</div>
+            <div>Synonym</div>
+            <div style="text-align:right">Russian</div>
+        </div>
+        <div id="listBody"></div>
+    </div>
+</div>
+
+<script>
+    const pairs = [
+        { id: 1,  word: "muscular",    synonym: "well-built",    translation: "мускулистый" },
+        { id: 2,  word: "stare",       synonym: "look",          translation: "смотреть уставившись" },
+        { id: 3,  word: "remarks",     synonym: "comments",      translation: "замечания, примечания" },
+        { id: 4,  word: "affect",      synonym: "influence",     translation: "влияние" },
+        { id: 5,  word: "mature",      synonym: "develop",       translation: "взрослеть" },
+        { id: 6,  word: "obsessed",    synonym: "too concerned", translation: "озабоченный" },
+        { id: 7,  word: "fit",         synonym: "match",         translation: "соответствовать, подходить" },
+        { id: 8,  word: "unrealistic", synonym: "false",         translation: "нереальный" },
+        { id: 9,  word: "vanity",      synonym: "false pride",   translation: "тщеславие" },
+        { id: 10, word: "focus",       synonym: "concentrate",   translation: "сконцентрироваться" }
+    ];
+
+    let matched = 0;
+
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function initGame() {
+        matched = 0;
+        document.getElementById('score').innerText = '0';
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('feedback').className = 'feedback';
+        document.getElementById('gameBlock').style.display = 'block';
+        document.getElementById('finalList').classList.remove('show');
+
+        const leftCol = document.getElementById('leftCol');
+        const rightCol = document.getElementById('rightCol');
+        leftCol.innerHTML = '';
+        rightCol.innerHTML = '';
+
+        pairs.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'pair-card';
+            card.dataset.id = p.id;
+            card.innerHTML = `
+                <div class="pair-top">
+                    <span class="num">${String(p.id).padStart(2,'0')}</span>
+                    <span class="word">${p.word}</span>
+                </div>
+                <div class="pair-bottom">
+                    <span class="synonym">${p.synonym}</span>
+                    <span class="translation">${p.translation}</span>
+                </div>
+            `;
+            leftCol.appendChild(card);
+        });
+
+        shuffle(pairs).forEach(p => {
+            const btn = document.createElement('button');
+            btn.className = 'synonym-btn';
+            btn.dataset.id = p.id;
+            btn.innerHTML = `<span>${p.synonym}</span>`;
+            btn.onclick = () => tryMatch(btn);
+            rightCol.appendChild(btn);
+        });
+    }
+
+    function tryMatch(btn) {
+        if (btn.classList.contains('used')) return;
+
+        const id = btn.dataset.id;
+        const card = document.querySelector(`.pair-card[data-id="${id}"]`);
+        const feedback = document.getElementById('feedback');
+
+        if (card.classList.contains('matched')) return;
+
+        card.classList.add('matched');
+        btn.classList.add('used');
+        matched++;
+        document.getElementById('score').innerText = matched;
+        feedback.innerText = 'Well done.';
+        feedback.className = 'feedback';
+
+        if (matched === pairs.length) {
+            feedback.innerText = 'All matched. Here is your word list.';
+            setTimeout(showFinalList, 900);
+        }
+    }
+
+    function showFinalList() {
+        document.getElementById('gameBlock').style.display = 'none';
+        const body = document.getElementById('listBody');
+        body.innerHTML = '';
+        pairs.forEach(p => {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.innerHTML = `
+                <div class="w">${p.word}</div>
+                <div class="s">${p.synonym}</div>
+                <div class="t">${p.translation}</div>
+            `;
+            body.appendChild(row);
+        });
+        document.getElementById('finalList').classList.add('show');
+    }
+
+    initGame();
+</script>
+
+</body>
+</html>
