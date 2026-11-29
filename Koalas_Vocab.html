@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koala Vocabulary Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #eef3ec;
+        --bg-deep: #dce8d5;
+        --card: #ffffff;
+        --forest: #2d5016;
+        --forest-deep: #1a3410;
+        --leaf: #7fa650;
+        --leaf-soft: #c5d9b3;
+        --mint: #e8f2e0;
+        --ink: #1a2e1a;
+        --ink-soft: #4a5f47;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Lora', serif;
+        background-color: var(--bg);
+        background-image: 
+            radial-gradient(circle at 10% 10%, rgba(127, 166, 80, 0.08) 0%, transparent 40%),
+            radial-gradient(circle at 90% 90%, rgba(45, 80, 22, 0.06) 0%, transparent 40%),
+            repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(26, 46, 26, 0.015) 2px, rgba(26, 46, 26, 0.015) 3px);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+        text-align: center;
+        margin-bottom: 45px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid rgba(45, 80, 22, 0.15);
+    }
+
+    .kicker {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--leaf);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--forest-deep);
+        line-height: 1.1;
+    }
+
+    .subtitle {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.3rem;
+        color: var(--ink-soft);
+        margin-top: 12px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 25px;
+        perspective: 1200px;
+    }
+
+    .card-container {
+        width: 100%;
+        height: 360px;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .card {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .card-container.flipped .card {
+        transform: rotateY(180deg);
+    }
+
+    .card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        box-shadow: 0 6px 20px rgba(26, 52, 16, 0.08);
+        border: 1px solid rgba(45, 80, 22, 0.12);
+        text-align: center;
+    }
+
+    .card-front {
+        background: var(--card);
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-back {
+        background: var(--mint);
+        transform: rotateY(180deg);
+        border-color: var(--leaf);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .card-number {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 1rem;
+        color: var(--leaf);
+        letter-spacing: 2px;
+        align-self: flex-start;
+    }
+
+    .card-image {
+        font-size: 4.5rem;
+        line-height: 1;
+        margin: 10px 0;
+        filter: drop-shadow(0 2px 4px rgba(26, 52, 16, 0.1));
+    }
+
+    .card-word {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--forest-deep);
+        line-height: 1.2;
+    }
+
+    .card-hint {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        opacity: 0.6;
+        align-self: flex-end;
+    }
+
+    .back-label {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 0.9rem;
+        color: var(--leaf);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .back-translation {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--forest-deep);
+        line-height: 1.2;
+        margin-bottom: 18px;
+    }
+
+    .back-example {
+        font-family: 'Lora', serif;
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--ink);
+        line-height: 1.4;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 4px;
+        border-left: 3px solid var(--leaf);
+    }
+
+    @media (max-width: 900px) {
+        .grid { grid-template-columns: repeat(2, 1fr); }
+        h1 { font-size: 2.4rem; }
+        .card-container { height: 340px; }
+        .card-word { font-size: 1.7rem; }
+        .card-image { font-size: 4rem; }
+    }
+
+    @media (max-width: 500px) {
+        .grid { grid-template-columns: 1fr; }
+        .card-container { height: 320px; }
+        h1 { font-size: 2rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="kicker">Culture Corner · Furry Friends</div>
+        <h1>Koala Vocabulary</h1>
+        <p class="subtitle">Click a card to see the translation and example.</p>
+    </header>
+
+    <div class="grid" id="cardGrid"></div>
+</div>
+
+<script>
+    const cards = [
+        {
+            word: "cute",
+            image: "🐨",
+            translation: "милый",
+            example: "They are cute, they are soft, but they are wild."
+        },
+        {
+            word: "soft",
+            image: "☁️",
+            translation: "мягкий",
+            example: "They are cute, they are soft, but they are wild."
+        },
+        {
+            word: "wild",
+            image: "🌿",
+            translation: "дикий",
+            example: "They are cute, they are soft, but they are wild."
+        },
+        {
+            word: "marsupial mammals",
+            image: "🦘",
+            translation: "сумчатые млекопитающие",
+            example: "Koalas are Australia's most popular marsupial mammals."
+        },
+        {
+            word: "sharp claws",
+            image: "🐾",
+            translation: "острые когти",
+            example: "They have got sharp claws for climbing."
+        },
+        {
+            word: "strong arms",
+            image: "💪",
+            translation: "сильные лапы",
+            example: "They have got short, strong arms and legs."
+        },
+        {
+            word: "eucalyptus leaves",
+            image: "🍃",
+            translation: "листья эвкалипта",
+            example: "They eat eucalyptus leaves."
+        },
+        {
+            word: "sleep during the day",
+            image: "😴",
+            translation: "спят днём",
+            example: "They sleep during the day."
+        }
+    ];
+
+    const grid = document.getElementById('cardGrid');
+
+    cards.forEach((card, index) => {
+        const container = document.createElement('div');
+        container.className = 'card-container';
+
+        container.innerHTML = `
+            <div class="card">
+                <div class="card-face card-front">
+                    <div class="card-number">№ ${String(index + 1).padStart(2, '0')}</div>
+                    <div class="card-image">${card.image}</div>
+                    <div class="card-word">${card.word}</div>
+                    <div class="card-hint">tap to flip</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="back-label">Translation</div>
+                    <div class="back-translation">${card.translation}</div>
+                    <div class="back-example">"${card.example}"</div>
+                </div>
+            </div>
+        `;
+
+        container.addEventListener('click', () => {
+            container.classList.toggle('flipped');
+        });
+
+        grid.appendChild(container);
+    });
+</script>
+
+</body>
+</html>
