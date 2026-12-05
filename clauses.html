@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Грамматический банк слов — придаточные времени, цели и следствия</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #10b981;
+    --green-bg: #d1fae5;
+    --red: #ef4444;
+    --red-bg: #fee2e2;
+    --border: #e2e8f0;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f4f8 50%, #ede9fe 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    color: var(--text);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .progress-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .score-badge .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #60a5fa, #3b82f6);
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+
+  /* ===== КАРТОЧКА ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-type {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: #eff6ff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  .sentence {
+    font-size: 1.35rem;
+    line-height: 1.7;
+    font-weight: 500;
+    margin-bottom: 26px;
+    word-break: break-word;
+  }
+
+  .sentence .blank {
+    display: inline-block;
+    min-width: 70px;
+    border-bottom: 2.5px solid var(--accent);
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 0 6px;
+    transition: all 0.3s ease;
+  }
+
+  .sentence .blank.filled {
+    color: var(--green);
+    border-bottom-color: var(--green);
+    background: var(--green-bg);
+    border-radius: 6px 6px 0 0;
+    animation: popIn 0.3s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== КНОПКИ ОТВЕТОВ ===== */
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .option-btn {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 140px;
+    padding: 16px 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--text);
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    user-select: none;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #eff6ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.15);
+  }
+
+  .option-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .option-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: #047857;
+    opacity: 1;
+  }
+
+  .option-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: #b91c1c;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ===== БЛОК ОБЪЯСНЕНИЯ ===== */
+  .explanation {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f0fdf4;
+    border-left: 4px solid var(--green);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #166534;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .explanation.hidden {
+    display: none;
+  }
+
+  .next-btn {
+    display: block;
+    margin-top: 16px;
+    width: 100%;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .next-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  .next-btn:active {
+    transform: scale(0.985);
+  }
+
+  .next-btn.hidden {
+    display: none;
+  }
+
+  /* ===== ФИНАЛЬНЫЙ ЭКРАН ===== */
+  .result-screen {
+    text-align: center;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .result-emoji {
+    font-size: 3.4rem;
+    margin-bottom: 8px;
+  }
+
+  .result-title {
+    font-size: 1.7rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .result-score {
+    font-size: 1.15rem;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+
+  .result-score strong {
+    color: var(--accent);
+    font-size: 1.35rem;
+  }
+
+  .mistakes-title {
+    text-align: left;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .mistakes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 22px;
+    padding-right: 4px;
+    text-align: left;
+  }
+
+  .mistake-item {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .mistake-item .wrong-sentence {
+    color: #991b1b;
+    margin-bottom: 4px;
+  }
+
+  .mistake-item .correct-answer {
+    color: #047857;
+    font-weight: 700;
+  }
+
+  .mistake-item .rule-note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  .no-mistakes {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 16px;
+    color: #166534;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+
+  .restart-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .restart-btn:hover {
+    opacity: 0.9;
+  }
+
+  .restart-btn:active {
+    transform: scale(0.985);
+  }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 520px) {
+    .card { padding: 22px 16px 18px; }
+    .sentence { font-size: 1.12rem; }
+    .option-btn { flex: 1 1 100%; font-size: 1rem; padding: 14px 10px; }
+    .result-title { font-size: 1.35rem; }
+    .top-bar { justify-content: center; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <div class="top-bar">
+    <div class="progress-label" id="progressLabel">Вопрос 1 из 15</div>
+    <div class="score-badge"><span class="dot"></span><span id="scoreLabel">0 верно с 1-й попытки</span></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- ИГРОВОЙ ЭКРАН -->
+  <div class="card" id="gameCard">
+    <div class="question-type" id="questionType">Придаточные времени</div>
+    <div class="sentence" id="sentence"></div>
+    <div class="options" id="options"></div>
+    <div class="explanation hidden" id="explanation"></div>
+    <button class="next-btn hidden" id="nextBtn">Дальше →</button>
+  </div>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <div class="card result-screen hidden" id="resultCard">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <div class="result-title">Игра завершена!</div>
+    <div class="result-score" id="resultScore"></div>
+    <div id="mistakesSection"></div>
+    <button class="restart-btn" id="restartBtn">Пройти заново</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   БАЗА ВОПРОСОВ
+   ============================================================ */
+const QUESTIONS = [
+  // --- ПРИДАТОЧНЫЕ ВРЕМЕНИ ---
+  {
+    type: "Придаточные времени",
+    sentence: "I will call you ______ I arrive at the station.",
+    options: ["when", "while", "until", "so that"],
+    correct: "when",
+    explanation: "После союза when для будущего времени используем Present Simple (arrive), а не will arrive."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "We will wait here ______ you come back.",
+    options: ["until", "while", "as soon as", "so that"],
+    correct: "until",
+    explanation: "Until указывает на действие до определённого момента; после него не используется will."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "She will finish the report ______ she gets the data.",
+    options: ["as soon as", "before", "while", "until"],
+    correct: "as soon as",
+    explanation: "As soon as = «как только». После него ставится Present Simple, а не will."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "By the time we ______, the film will have started.",
+    options: ["arrive", "will arrive", "arrived", "are arriving"],
+    correct: "arrive",
+    explanation: "После by the time для будущего действия используется Present Simple (arrive), а не will arrive."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "He will have dinner ______ he finishes his homework.",
+    options: ["after", "before", "while", "until"],
+    correct: "after",
+    explanation: "After = «после того как». В придаточном времени после after — Present Simple."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "______ you arrive, we will discuss the plan.",
+    options: ["When", "While", "Until", "So that"],
+    correct: "When",
+    explanation: "When в начале придаточного времени, действие в будущем — используем Present Simple (arrive)."
+  },
+
+  // --- ЛОВУШКИ: НЕТ WILL ПОСЛЕ СОЮЗОВ ВРЕМЕНИ ---
+  {
+    type: "Придаточные времени",
+    sentence: "I will text you when I ______ home.",
+    options: ["get", "will get", "got", "am getting"],
+    correct: "get",
+    explanation: "Ловушка: после when в придаточном времени будущее выражается Present Simple — get, а не will get."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "We will start the meeting as soon as the manager ______.",
+    options: ["arrives", "will arrive", "arrived", "is arriving"],
+    correct: "arrives",
+    explanation: "Ловушка: после as soon as нельзя ставить will — используем Present Simple (arrives)."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "Before you ______ the exam, you should revise all the rules.",
+    options: ["take", "will take", "took", "are taking"],
+    correct: "take",
+    explanation: "Ловушка: после before в придаточном времени — Present Simple (take), а не will take."
+  },
+  {
+    type: "Придаточные времени",
+    sentence: "She will stay here until the rain ______.",
+    options: ["stops", "will stop", "stopped", "is stopping"],
+    correct: "stops",
+    explanation: "Ловушка: после until в придаточном времени — Present Simple (stops), а не will stop."
+  },
+
+  // --- ПРИДАТОЧНЫЕ ЦЕЛИ ---
+  {
+    type: "Придаточные цели",
+    sentence: "I went to the shop ______ buy some bread.",
+    options: ["to", "so that", "in case", "therefore"],
+    correct: "to",
+    explanation: "To + инфинитив используется, когда подлежащее одно и то же: I went … to buy."
+  },
+  {
+    type: "Придаточные цели",
+    sentence: "She spoke slowly ______ everyone could understand her.",
+    options: ["so that", "to", "in case", "so"],
+    correct: "so that",
+    explanation: "So that + модальный глагол используется, когда подлежащие разные: she spoke — everyone could understand."
+  },
+  {
+    type: "Придаточные цели",
+    sentence: "Take an umbrella ______ it rains later.",
+    options: ["in case", "so that", "to", "therefore"],
+    correct: "in case",
+    explanation: "In case = «на случай если». Указывает на возможное будущее событие, к которому готовятся заранее."
+  },
+  {
+    type: "Придаточные цели",
+    sentence: "He left early ______ catch the last train.",
+    options: ["in order to", "so that", "in case", "so"],
+    correct: "in order to",
+    explanation: "In order to + инфинитив — то же, что to, когда подлежащее одно и то же (he left — he catch)."
+  },
+
+  // --- ПРИДАТОЧНЫЕ СЛЕДСТВИЯ ---
+  {
+    type: "Придаточные следствия",
+    sentence: "The film was ______ boring that we left early.",
+    options: ["so", "such", "such a", "therefore"],
+    correct: "so",
+    explanation: "Если после пропуска идёт только прилагательное (boring) и нет существительного, ставим so."
+  },
+  {
+    type: "Придаточные следствия",
+    sentence: "It was ______ interesting book that I read it twice.",
+    options: ["such an", "so", "such", "therefore"],
+    correct: "such an",
+    explanation: "Such + a/an + прилагательное + существительное (interesting book) + that."
+  },
+  {
+    type: "Придаточные следствия",
+    sentence: "She was ______ tired that she fell asleep immediately.",
+    options: ["so", "such", "such a", "so that"],
+    correct: "so",
+    explanation: "Перед прилагательным (tired) без существительного после него используем so."
+  },
+  {
+    type: "Придаточные следствия",
+    sentence: "It was ______ heavy box that nobody could lift it.",
+    options: ["such a", "so", "such", "so that"],
+    correct: "such a",
+    explanation: "Such a + прилагательное (heavy) + существительное (box) + that — следствие с существительным."
+  }
+];
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+const TOTAL_QUESTIONS = 15;
+
+let deck = [];
+let currentIndex = 0;
+let firstTryScore = 0;
+let currentAttemptWrong = false;
+let mistakes = [];
+
+/* ============================================================
+   DOM-ЭЛЕМЕНТЫ
+   ============================================================ */
+const progressLabel = document.getElementById('progressLabel');
+const scoreLabel = document.getElementById('scoreLabel');
+const progressFill = document.getElementById('progressFill');
+const questionType = document.getElementById('questionType');
+const sentenceEl = document.getElementById('sentence');
+const optionsEl = document.getElementById('options');
+const explanationEl = document.getElementById('explanation');
+const nextBtn = document.getElementById('nextBtn');
+const gameCard = document.getElementById('gameCard');
+const resultCard = document.getElementById('resultCard');
+const resultScore = document.getElementById('resultScore');
+const resultEmoji = document.getElementById('resultEmoji');
+const mistakesSection = document.getElementById('mistakesSection');
+const restartBtn = document.getElementById('restartBtn');
+
+/* ============================================================
+   ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+   ============================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck() {
+  const shuffled = shuffle(QUESTIONS);
+  return shuffled.slice(0, TOTAL_QUESTIONS);
+}
+
+function updateProgress() {
+  const num = currentIndex + 1;
+  progressLabel.textContent = `Вопрос ${num} из ${TOTAL_QUESTIONS}`;
+  const pct = (currentIndex / TOTAL_QUESTIONS) * 100;
+  progressFill.style.width = pct + '%';
+  scoreLabel.textContent = `${firstTryScore} верно с 1-й попытки`;
+}
+
+function renderQuestion() {
+  const q = deck[currentIndex];
+  currentAttemptWrong = false;
+
+  questionType.textContent = q.type;
+
+  sentenceEl.innerHTML = q.sentence.replace(
+    '______',
+    '<span class="blank" id="blankSlot">______</span>'
+  );
+
+  const shuffledOptions = shuffle(q.options);
+  optionsEl.innerHTML = '';
+  shuffledOptions.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.dataset.value = opt;
+    btn.addEventListener('click', () => handleAnswer(btn, q));
+    optionsEl.appendChild(btn);
+  });
+
+  explanationEl.classList.add('hidden');
+  explanationEl.textContent = '';
+  nextBtn.classList.add('hidden');
+
+  updateProgress();
+}
+
+function handleAnswer(btn, q) {
+  const value = btn.dataset.value;
+  const blankSlot = document.getElementById('blankSlot');
+
+  if (blankSlot.classList.contains('filled')) return;
+
+  if (value === q.correct) {
+    btn.classList.add('correct');
+    Array.from(optionsEl.children).forEach(b => b.disabled = true);
+
+    blankSlot.textContent = value;
+    blankSlot.classList.add('filled');
+
+    if (!currentAttemptWrong) {
+      firstTryScore++;
+      scoreLabel.textContent = `${firstTryScore} верно с 1-й попытки`;
+    }
+
+    explanationEl.textContent = q.explanation;
+    explanationEl.classList.remove('hidden');
+
+    nextBtn.classList.remove('hidden');
+
+    if (currentIndex === TOTAL_QUESTIONS - 1) {
+      nextBtn.textContent = 'Показать результат';
+    } else {
+      nextBtn.textContent = 'Дальше →';
+    }
+  } else {
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    currentAttemptWrong = true;
+
+    const alreadyRecorded = mistakes.some(m => m.questionRef === q);
+    if (!alreadyRecorded) {
+      mistakes.push({
+        questionRef: q,
+        sentence: q.sentence,
+        correct: q.correct,
+        explanation: q.explanation
+      });
+    }
+  }
+}
+
+function goNext() {
+  if (currentIndex < TOTAL_QUESTIONS - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+/* ============================================================
+   ФИНАЛЬНЫЙ ЭКРАН
+   ============================================================ */
+function showResults() {
+  gameCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+
+  resultScore.innerHTML = `<strong>${firstTryScore}</strong> из ${TOTAL_QUESTIONS} с первой попытки`;
+
+  const ratio = firstTryScore / TOTAL_QUESTIONS;
+  if (ratio === 1) resultEmoji.textContent = '🏆';
+  else if (ratio >= 0.8) resultEmoji.textContent = '🌟';
+  else if (ratio >= 0.6) resultEmoji.textContent = '👍';
+  else if (ratio >= 0.4) resultEmoji.textContent = '💪';
+  else resultEmoji.textContent = '📘';
+
+  mistakesSection.innerHTML = '';
+
+  if (mistakes.length === 0) {
+    const div = document.createElement('div');
+    div.className = 'no-mistakes';
+    div.textContent = '🎉 Отлично! Ни одной ошибки — все ответы верны с первой попытки!';
+    mistakesSection.appendChild(div);
+  } else {
+    const title = document.createElement('div');
+    title.className = 'mistakes-title';
+    title.textContent = `Разбор ошибок (${mistakes.length}):`;
+    mistakesSection.appendChild(title);
+
+    const list = document.createElement('div');
+    list.className = 'mistakes-list';
+
+    mistakes.forEach(m => {
+      const item = document.createElement('div');
+      item.className = 'mistake-item';
+
+      const filledSentence = m.sentence.replace(
+        '______',
+        `<span class="correct-answer">${m.correct}</span>`
+      );
+
+      item.innerHTML = `
+        <div class="wrong-sentence">${filledSentence}</div>
+        <div class="rule-note">${m.explanation}</div>
+      `;
+      list.appendChild(item);
+    });
+
+    mistakesSection.appendChild(list);
+  }
+
+  progressFill.style.width = '100%';
+}
+
+/* ============================================================
+   ЗАПУСК / ПЕРЕЗАПУСК
+   ============================================================ */
+function startGame() {
+  deck = buildDeck();
+  currentIndex = 0;
+  firstTryScore = 0;
+  currentAttemptWrong = false;
+  mistakes = [];
+
+  gameCard.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+
+  progressFill.style.width = '0%';
+  scoreLabel.textContent = '0 верно с 1-й попытки';
+
+  renderQuestion();
+}
+
+nextBtn.addEventListener('click', goNext);
+restartBtn.addEventListener('click', startGame);
+
+startGame();
+</script>
+</body>
+</html>
